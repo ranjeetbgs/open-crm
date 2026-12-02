@@ -2146,20 +2146,11 @@ export default {
     ...mapGetters(["currentUser", "currentUserPermissions","show_language"]),
 
 
-    currentClient()
-    {
-      const customer = this.clients.find(
-      c => Number(c.id) === Number(this.selectedClientId)
-    );
-
-// console.log(this.sale.discount);
-    if(customer?.is_royalty_eligible)this.sale.discount = 20;
-
-    this.sale.discount;
-     
-    return customer;
-
-    },
+   currentClient() {
+    return (this.clients || []).find(
+        c => Number(c.id) === Number(this.selectedClientId)
+    ) || null;
+},
 
     
 
@@ -2483,9 +2474,14 @@ export default {
   methods: {
 
     updateLoyaltyCardPrice() {
-    if (this.client && this.client.is_royalty_eligible) {
+    const eligible = this.client.is_royalty_eligible === true ||
+                     this.client.is_royalty_eligible === 1;
+
+    if (eligible) {
+        this.sale.discount = 20;
         this.sale.shipping = 99;
     } else {
+        this.sale.discount = 0;
         this.sale.shipping = 0;
     }
 
@@ -4899,15 +4895,23 @@ async selectNewCustomer(responseData) {
     this.client_name = client.name;
 
     // Reset customer-related values
-    this.selectedClientPoints = 0;
-    this.points_to_convert = 0;
-    this.discount_from_points = 0;
-    this.used_points = 0;
-    this.clientIsEligible = false;
-    this.pointsConverted = false;
-    this.sale.discount = 0;
-    this.selectedClientCreditLimit = 0;
-    this.selectedClientNetBalance = 0;
+this.selectedClientPoints = 0;
+this.points_to_convert = 0;
+this.discount_from_points = 0;
+this.used_points = 0;
+this.clientIsEligible = false;
+this.pointsConverted = false;
+
+// Apply automatic 20% discount for eligible customers
+const isRoyaltyEligible =
+    client.is_royalty_eligible === true ||
+    Number(client.is_royalty_eligible) === 1;
+
+this.sale.discount_Method = '1'; // Percentage mode
+this.sale.discount = isRoyaltyEligible ? 20 : 0;
+
+this.selectedClientCreditLimit = 0;
+this.selectedClientNetBalance = 0;
 
     // Get loyalty points
     try {

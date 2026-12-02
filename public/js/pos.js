@@ -1735,14 +1735,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapGetters)(["currentUser", "currentUserPermissions", "show_language"])), {}, {
     currentClient: function currentClient() {
       var _this = this;
-      var customer = this.clients.find(function (c) {
+      return (this.clients || []).find(function (c) {
         return Number(c.id) === Number(_this.selectedClientId);
-      });
-
-      // console.log(this.sale.discount);
-      if (customer !== null && customer !== void 0 && customer.is_royalty_eligible) this.sale.discount = 20;
-      this.sale.discount;
-      return customer;
+      }) || null;
     },
     // Receipt subtotal (sum of invoice detail totals; before order tax/discount/shipping)
     invoiceSubtotal: function invoiceSubtotal() {
@@ -2036,9 +2031,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   },
   methods: _objectSpread(_objectSpread({
     updateLoyaltyCardPrice: function updateLoyaltyCardPrice() {
-      if (this.client && this.client.is_royalty_eligible) {
+      var eligible = this.client.is_royalty_eligible === true || this.client.is_royalty_eligible === 1;
+      if (eligible) {
+        this.sale.discount = 20;
         this.sale.shipping = 99;
       } else {
+        this.sale.discount = 0;
         this.sale.shipping = 0;
       }
       this.CalculTotal();
@@ -4296,7 +4294,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   }), "onClientSelected", function onClientSelected(selectedClientId) {
     var _this33 = this;
     return _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee11() {
-      var id, client, response, data, _response, _data, _t8, _t9;
+      var id, client, isRoyaltyEligible, response, data, _response, _data, _t8, _t9;
       return _regenerator().w(function (_context11) {
         while (1) switch (_context11.p = _context11.n) {
           case 0:
@@ -4335,7 +4333,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             _this33.used_points = 0;
             _this33.clientIsEligible = false;
             _this33.pointsConverted = false;
-            _this33.sale.discount = 0;
+
+            // Apply automatic 20% discount for eligible customers
+            isRoyaltyEligible = client.is_royalty_eligible === true || Number(client.is_royalty_eligible) === 1;
+            _this33.sale.discount_Method = '1'; // Percentage mode
+            _this33.sale.discount = isRoyaltyEligible ? 20 : 0;
             _this33.selectedClientCreditLimit = 0;
             _this33.selectedClientNetBalance = 0;
 
