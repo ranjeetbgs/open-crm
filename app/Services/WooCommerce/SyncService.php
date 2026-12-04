@@ -168,7 +168,8 @@ class SyncService
                     ];
 
                     if (! $isVariant) {
-                        $payload['regular_price'] = number_format((float) ($product->price ?? 0), 2, '.', '');
+                        $payload['regular_price'] = number_format((float) ($product->price*2 ?? 0), 2, '.', '');
+                         $payload['sale_price'] = number_format((float) ($product->price ?? 0), 2, '.', '');
                     } else {
                         // Build a single custom attribute from variant names (e.g., "Variant")
                         try {
