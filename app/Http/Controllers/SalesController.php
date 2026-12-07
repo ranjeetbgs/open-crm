@@ -1268,7 +1268,7 @@ class SalesController extends BaseController
 
             if($detail->product->has_guarantee)
                 {
-                    $data['guarantee'] = "Color guarantee: ".$detail->product->guarantee_period ." ". strtoupper($detail->product->guarantee_unit) ;
+                    $data['guarantee'] = "Color guarantee: ".$detail->product->guarantee_period ." ".$detail->product->guarantee_unit ;
                 }
             else
                 {
