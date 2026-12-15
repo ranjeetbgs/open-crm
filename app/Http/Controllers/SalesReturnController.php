@@ -862,7 +862,10 @@ class SalesReturnController extends BaseController
         $Return_detail['sale_ref'] = $SaleReturn->Ref;
         $Return_detail['tax_rate'] = 0;
         $Return_detail['TaxNet'] = 0;
-        $Return_detail['discount'] = 0;
+        $Return_detail['discount'] = $SaleReturn->discount ?? 0;
+         $Return_detail['discount_Method'] =$SaleReturn->discount_Method;
+        
+
         $Return_detail['shipping'] = 0;
         $Return_detail['statut'] = 'received';
         $Return_detail['notes'] = '';

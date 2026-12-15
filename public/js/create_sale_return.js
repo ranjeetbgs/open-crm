@@ -44,10 +44,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         tax_rate: 0,
         TaxNet: 0,
         shipping: 0,
-        discount: 0
+        discount: 0,
+        discount_Method: "1"
       },
       total: 0,
-      GrandTotal: 0
+      GrandTotal: 0,
+      discountAmount: 0
     };
   },
   computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_0__.mapGetters)(["currentUser"])),
@@ -136,7 +138,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     decrement: function decrement(detail, id) {
       for (var i = 0; i < this.details.length; i++) {
         if (this.details[i].detail_id == id) {
-          if (detail.quantity - 1 > 0) {
+          if (detail.quantity - 1 >= 0) {
             if (detail.quantity - 1 > detail.sale_quantity) {
               this.makeToast("warning", this.$t("qty_return_is_greater_than_qty_sold"), this.$t("Warning"));
             } else {
@@ -161,15 +163,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     Calcul_Total: function Calcul_Total() {
       this.total = 0;
       for (var i = 0; i < this.details.length; i++) {
-        var tax = this.details[i].taxe * this.details[i].quantity;
-        this.details[i].subtotal = parseFloat(this.details[i].quantity * this.details[i].Net_price + tax);
-        this.total = parseFloat(this.total + this.details[i].subtotal);
+        var quantity = Number(this.details[i].quantity) || 0;
+        var netPrice = Number(this.details[i].Net_price) || 0;
+        var tax = (Number(this.details[i].taxe) || 0) * quantity;
+        this.details[i].subtotal = Number((quantity * netPrice + tax).toFixed(2));
+        this.total += this.details[i].subtotal;
       }
-      var total_without_discount = parseFloat(this.total - this.sale_return.discount);
-      this.sale_return.TaxNet = parseFloat(total_without_discount * this.sale_return.tax_rate / 100);
-      this.GrandTotal = parseFloat(total_without_discount + this.sale_return.TaxNet + this.sale_return.shipping);
-      var grand_total = this.GrandTotal.toFixed(2);
-      this.GrandTotal = parseFloat(grand_total);
+
+      // Calculate discount amount
+      var discountInput = Number(this.sale_return.discount) || 0;
+      var discountAmount = 0;
+      if (String(this.sale_return.discount_Method) === "1") {
+        // Percentage discount
+        discountAmount = this.total * discountInput / 100;
+      } else {
+        // Fixed amount discount
+        discountAmount = discountInput;
+      }
+
+      // Do not allow discount greater than total
+      discountAmount = Math.min(discountAmount, this.total);
+      discountAmount = Math.max(0, discountAmount);
+
+      // Calculate total after discount
+      var totalAfterDiscount = this.total - discountAmount;
+
+      // Calculate order tax
+      var taxRate = Number(this.sale_return.tax_rate) || 0;
+      this.sale_return.TaxNet = Number((totalAfterDiscount * taxRate / 100).toFixed(2));
+
+      // Calculate grand total
+      var shipping = Number(this.sale_return.shipping) || 0;
+      this.GrandTotal = Number((totalAfterDiscount + this.sale_return.TaxNet + shipping).toFixed(2));
+
+      // Store calculated discount amount for display
+      this.discountAmount = Number(discountAmount.toFixed(2));
     },
     //---------- keyup OrderTax
     keyup_OrderTax: function keyup_OrderTax() {
@@ -249,7 +277,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           notes: this.sale_return.notes,
           tax_rate: this.sale_return.tax_rate ? this.sale_return.tax_rate : 0,
           TaxNet: this.sale_return.TaxNet ? this.sale_return.TaxNet : 0,
-          discount: this.sale_return.discount ? this.sale_return.discount : 0,
+          discount: this.discountAmount,
+          discount_Method: this.sale_return.discount_Method,
           shipping: this.sale_return.shipping ? this.sale_return.shipping : 0,
           GrandTotal: this.GrandTotal,
           details: this.details
@@ -552,13 +581,13 @@ var render = function render() {
     staticClass: "bold"
   }, [_vm._v(_vm._s(_vm.$t("OrderTax")))]), _vm._v(" "), _c("td", [_c("span", [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.sale_return.TaxNet.toFixed(2)) + " (" + _vm._s(_vm.formatNumber(_vm.sale_return.tax_rate, 2)) + " %)")])])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "bold"
-  }, [_vm._v(_vm._s(_vm.$t("Discount")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.sale_return.discount.toFixed(2)))])]), _vm._v(" "), _c("tr", [_c("td", {
+  }, [_vm._v(_vm._s(_vm.$t("Discount")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.discountAmount.toFixed(2)))])]), _vm._v(" "), _c("tr", [_c("td", {
     staticClass: "bold"
   }, [_vm._v(_vm._s(_vm.$t("Shipping")))]), _vm._v(" "), _c("td", [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.sale_return.shipping.toFixed(2)))])]), _vm._v(" "), _c("tr", [_c("td", [_c("span", {
     staticClass: "font-weight-bold"
   }, [_vm._v(_vm._s(_vm.$t("Total")))])]), _vm._v(" "), _c("td", [_c("span", {
     staticClass: "font-weight-bold"
-  }, [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.GrandTotal.toFixed(2)))])])])])])]), _vm._v(" "), _c("b-col", {
+  }, [_vm._v(_vm._s(_vm.currentUser.currency) + " " + _vm._s(_vm.GrandTotal.toFixed(2)) + " ")])])])])])]), _vm._v(" "), _c("b-col", {
     staticClass: "mb-3",
     attrs: {
       lg: "4",
@@ -631,7 +660,7 @@ var render = function render() {
           }
         }, [_c("b-input-group", {
           attrs: {
-            append: _vm.currentUser.currency
+            append: _vm.sale_return.discount_Method == "1" ? "%" : _vm.currentUser.currency
           }
         }, [_c("b-form-input", {
           attrs: {
@@ -657,7 +686,7 @@ var render = function render() {
           }
         }, [_vm._v(_vm._s(validationContext.errors[0]))])], 1)];
       }
-    }], null, false, 535361776)
+    }], null, false, 1658349820)
   })], 1), _vm._v(" "), _c("b-col", {
     staticClass: "mb-3",
     attrs: {

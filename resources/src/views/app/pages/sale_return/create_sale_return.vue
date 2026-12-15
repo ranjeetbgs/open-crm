@@ -149,7 +149,7 @@
                       </tr>
                       <tr>
                         <td class="bold">{{$t('Discount')}}</td>
-                        <td>{{currentUser.currency}} {{sale_return.discount.toFixed(2)}}</td>
+                       <td>{{currentUser.currency}} {{discountAmount.toFixed(2)}}</td>
                       </tr>
                       <tr>
                         <td class="bold">{{$t('Shipping')}}</td>
@@ -162,7 +162,7 @@
                         <td>
                           <span
                             class="font-weight-bold"
-                          >{{currentUser.currency}} {{GrandTotal.toFixed(2)}}</span>
+                          >{{currentUser.currency}} {{GrandTotal.toFixed(2)}} </span>
                         </td>
                       </tr>
                     </tbody>
@@ -201,7 +201,7 @@
                     v-slot="validationContext"
                   >
                     <b-form-group :label="$t('Discount')">
-                      <b-input-group :append="currentUser.currency">
+                      <b-input-group :append="sale_return.discount_Method == '1' ? '%' : currentUser.currency">
                         <b-form-input
                           :state="getValidationState(validationContext)"
                           aria-describedby="Discount-feedback"
@@ -295,10 +295,12 @@ export default {
         tax_rate: 0,
         TaxNet: 0,
         shipping: 0,
-        discount: 0
+        discount: 0,
+        discount_Method: "1"
       },
       total: 0,
       GrandTotal: 0,
+      discountAmount: 0,
     };
   },
 
@@ -405,7 +407,7 @@ export default {
     decrement(detail, id) {
       for (var i = 0; i < this.details.length; i++) {
         if (this.details[i].detail_id == id) {
-          if (detail.quantity - 1 > 0) {
+          if (detail.quantity - 1 >= 0) {
             if (detail.quantity - 1 > detail.sale_quantity) {
               this.makeToast(
                 "warning",
@@ -438,30 +440,56 @@ export default {
 
     //-----------------------------------------Calcul Total ------------------------------\\
     Calcul_Total() {
-      this.total = 0;
-      for (var i = 0; i < this.details.length; i++) {
-        var tax = this.details[i].taxe * this.details[i].quantity;
-        this.details[i].subtotal = parseFloat(
-          this.details[i].quantity * this.details[i].Net_price + tax
+    this.total = 0;
+
+    for (let i = 0; i < this.details.length; i++) {
+        const quantity = Number(this.details[i].quantity) || 0;
+        const netPrice = Number(this.details[i].Net_price) || 0;
+        const tax = (Number(this.details[i].taxe) || 0) * quantity;
+
+        this.details[i].subtotal = Number(
+            (quantity * netPrice + tax).toFixed(2)
         );
-        this.total = parseFloat(this.total + this.details[i].subtotal);
-      }
 
-      const total_without_discount = parseFloat(
-        this.total - this.sale_return.discount
-      );
-      this.sale_return.TaxNet = parseFloat(
-        (total_without_discount * this.sale_return.tax_rate) / 100
-      );
-      this.GrandTotal = parseFloat(
-        total_without_discount +
-          this.sale_return.TaxNet +
-          this.sale_return.shipping
-      );
+        this.total += this.details[i].subtotal;
+    }
 
-      var grand_total =  this.GrandTotal.toFixed(2);
-      this.GrandTotal = parseFloat(grand_total);
-    },
+    // Calculate discount amount
+    const discountInput = Number(this.sale_return.discount) || 0;
+    let discountAmount = 0;
+
+    if (String(this.sale_return.discount_Method) === "1") {
+        // Percentage discount
+        discountAmount = (this.total * discountInput) / 100;
+    } else {
+        // Fixed amount discount
+        discountAmount = discountInput;
+    }
+
+    // Do not allow discount greater than total
+    discountAmount = Math.min(discountAmount, this.total);
+    discountAmount = Math.max(0, discountAmount);
+
+    // Calculate total after discount
+    const totalAfterDiscount = this.total - discountAmount;
+
+    // Calculate order tax
+    const taxRate = Number(this.sale_return.tax_rate) || 0;
+
+    this.sale_return.TaxNet = Number(
+        ((totalAfterDiscount * taxRate) / 100).toFixed(2)
+    );
+
+    // Calculate grand total
+    const shipping = Number(this.sale_return.shipping) || 0;
+
+    this.GrandTotal = Number(
+        (totalAfterDiscount + this.sale_return.TaxNet + shipping).toFixed(2)
+    );
+
+    // Store calculated discount amount for display
+    this.discountAmount = Number(discountAmount.toFixed(2));
+},
 
     //---------- keyup OrderTax
     keyup_OrderTax() {
@@ -559,7 +587,8 @@ export default {
             notes: this.sale_return.notes,
             tax_rate: this.sale_return.tax_rate?this.sale_return.tax_rate:0,
             TaxNet: this.sale_return.TaxNet?this.sale_return.TaxNet:0,
-            discount: this.sale_return.discount?this.sale_return.discount:0,
+            discount: this.discountAmount,
+            discount_Method: this.sale_return.discount_Method,
             shipping: this.sale_return.shipping?this.sale_return.shipping:0,
             GrandTotal: this.GrandTotal,
             details: this.details

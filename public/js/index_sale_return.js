@@ -497,7 +497,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.facture.date = new Date().toISOString().slice(0, 10);
         this.Number_Order_Payment();
         this.facture.montant = parseFloat(sale_return.due);
-        this.facture.payment_method_id = 2;
+        this.facture.payment_method_id = 1;
         this.facture.received_amount = parseFloat(sale_return.due);
         this.due = parseFloat(sale_return.due);
         setTimeout(function () {

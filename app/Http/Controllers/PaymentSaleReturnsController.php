@@ -177,6 +177,13 @@ class PaymentSaleReturnsController extends BaseController
                         'balance' => $account->balance - $request['montant'],
                     ]);
                 }
+                if($request['payment_method_id']==1)
+                    {
+                        $client = Client::findOrFail($SaleReturn->client_id);
+                        $client->points = $client->points + (int)$request['montant'];
+                        $client->save();
+                    }
+                
 
                 $SaleReturn->update([
                     'paid_amount' => $total_paid,
