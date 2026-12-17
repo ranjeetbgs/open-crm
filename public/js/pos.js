@@ -8250,8 +8250,8 @@ var render = function render() {
     directives: [{
       name: "show",
       rawName: "v-show",
-      value: _vm.pos_settings.show_tax,
-      expression: "pos_settings.show_tax"
+      value: _vm.pos_settings.show_tax && parseInt(_vm.invoice_pos.sale.GrandTotal),
+      expression: "pos_settings.show_tax && parseInt(invoice_pos.sale.GrandTotal)"
     }],
     staticStyle: {
       "margin-top": "10px"
@@ -8266,12 +8266,12 @@ var render = function render() {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v("\n                      \n                     " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, (_vm.invoiceSubtotal - _vm.calculatedManualDiscountAmount) * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                    ")])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                      \n                     " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, _vm.invoice_pos.sale.GrandTotal * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                    ")])]), _vm._v(" "), _c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
-      value: _vm.pos_settings.show_tax,
-      expression: "pos_settings.show_tax"
+      value: _vm.pos_settings.show_tax && parseInt(_vm.invoice_pos.sale.GrandTotal),
+      expression: "pos_settings.show_tax  && parseInt(invoice_pos.sale.GrandTotal)"
     }],
     staticStyle: {
       "margin-top": "10px"
@@ -8286,7 +8286,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v("\n                      " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, (_vm.invoiceSubtotal - _vm.calculatedManualDiscountAmount) * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                      ")])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                      " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, _vm.invoice_pos.sale.GrandTotal * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                      ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
       "margin-top": "10px"
     }
@@ -8295,7 +8295,7 @@ var render = function render() {
     attrs: {
       colspan: "3"
     }
-  }, [_vm._v(_vm._s(_vm.$t("Total")))]), _vm._v(" "), _c("td", {
+  }, [_vm._v(_vm._s(_vm.$t("Total")) + " " + _vm._s(_vm.invoice_pos.sale.GrandTotal))]), _vm._v(" "), _c("td", {
     staticClass: "total",
     staticStyle: {
       "text-align": "right"

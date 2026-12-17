@@ -1494,7 +1494,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   staticRenderFns: () => (/* binding */ staticRenderFns)
 /* harmony export */ });
 var render = function render() {
-  var _vm$invoice_pos$sale, _vm$invoice_pos$sale2, _vm$invoice_pos$sale3, _vm$calculatedManualD, _vm$calculatedManualD2;
+  var _vm$invoice_pos$sale, _vm$invoice_pos$sale2, _vm$invoice_pos$sale3;
   var _vm = this,
     _c = _vm._self._c;
   return _c("div", {
@@ -2830,8 +2830,8 @@ var render = function render() {
     directives: [{
       name: "show",
       rawName: "v-show",
-      value: _vm.pos_settings.show_tax,
-      expression: "pos_settings.show_tax"
+      value: _vm.pos_settings.show_tax && parseInt(_vm.invoice_pos.sale.GrandTotal),
+      expression: "pos_settings.show_tax && parseInt(invoice_pos.sale.GrandTotal)"
     }],
     staticStyle: {
       "margin-top": "10px"
@@ -2846,12 +2846,12 @@ var render = function render() {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v("\n                   " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, (_vm.invoiceSubtotal - ((_vm$calculatedManualD = _vm.calculatedManualDiscountAmount) !== null && _vm$calculatedManualD !== void 0 ? _vm$calculatedManualD : 0)) * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                  ")])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                   " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, _vm.invoice_pos.sale.GrandTotal * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                  ")])]), _vm._v(" "), _c("tr", {
     directives: [{
       name: "show",
       rawName: "v-show",
-      value: _vm.pos_settings.show_tax,
-      expression: "pos_settings.show_tax"
+      value: _vm.pos_settings.show_tax && parseInt(_vm.invoice_pos.sale.GrandTotal),
+      expression: "pos_settings.show_tax && parseInt(invoice_pos.sale.GrandTotal)"
     }],
     staticStyle: {
       "margin-top": "10px"
@@ -2866,7 +2866,7 @@ var render = function render() {
     staticStyle: {
       "text-align": "right"
     }
-  }, [_vm._v("\n                    " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, (_vm.invoiceSubtotal - ((_vm$calculatedManualD2 = _vm.calculatedManualDiscountAmount) !== null && _vm$calculatedManualD2 !== void 0 ? _vm$calculatedManualD2 : 0)) * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                    ")])]), _vm._v(" "), _c("tr", {
+  }, [_vm._v("\n                    " + _vm._s(_vm.formatPriceWithSymbol(_vm.invoice_pos.symbol, _vm.invoice_pos.sale.GrandTotal * 0.01456, 2)) + " (" + _vm._s(_vm.formatNumber(1.5, 2)) + " %)\n                    ")])]), _vm._v(" "), _c("tr", {
     staticStyle: {
       "margin-top": "10px"
     }
