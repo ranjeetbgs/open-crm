@@ -505,13 +505,25 @@ class PosController extends BaseController
     {
         $sale = Sale::with('client')->where('deleted_at', '=', null)->findOrFail($sales_id);
 
-    $response = Http::post(config('services.whatsapp_api_endpoint'), [
-    'name' => $sale['client']->name,
-    'mobile' => $sale['client']->phone,
-    'invoice_id'=> $sale->Ref,
-    "amount"=> $sale->paid_amount,
-    "invoice_pdf_url"=> route('invoice-pdf-by-uuid',['uuid' => $sale->sale_uuid])
+    $response =  Http::withHeaders([
+    'x-api-key' => 'a62f2e1e551f8a77f711134883f19056e6750fe32ec1b547df33669b838ec6c3',
+    'Content-Type' => 'application/json',
+])->post('https://dash.zoepact.com/api/v1/messages/template', [
+    'phone' => $sale['client']->phone,
+    "template_name"=> "sale", 
+    "language"=> "en", 
+    "variables"=>[$sale['client']->name,$sale->Ref,$sale->paid_amount, route('invoice-pdf-by-uuid',['uuid' => $sale->sale_uuid])]
 ]);
+    
+//   Log::info('User logged in', [$sale['client']->phone, $res]);  
+    
+//     Http::post("https://dash.zoepact.com/api/v1/messages/template", [
+//     'name' => ,
+//     'mobile' => $sale['client']->phone,
+//     'invoice_id'=> ,
+//     "amount"=> $sale->paid_amount,
+//     "invoice_pdf_url"=> route('invoice-pdf-by-uuid',['uuid' => $sale->sale_uuid])
+// ]);
 
         return $sale;
     }
